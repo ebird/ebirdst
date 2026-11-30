@@ -15,6 +15,7 @@ execute:
 ---
 
 ```{r packages}
+library(auk)
 library(dplyr)
 library(ebirdst)
 library(ggplot2)
@@ -191,21 +192,46 @@ ggplot() +
 
 The breeding hotspots concentrate across the eastern and southeastern United States matching the pattern found by Lello-Smith et al. (2026) for the Selva Maya: the northernmost forests of Mesoamerica are most strongly connected to the eastern deciduous forest belt.
 
-## How the method works {#methodology}
+## Methodology details {#methodology}
 
-Understanding the methodology helps practitioners interpret the output and make informed decisions about thresholds and inputs.
+The previous two examples demonstrated how shared stewardship maps can be made quickly using primarily default parameters to `stewardship_connections()`; however, understanding the details of methodology is necessary both for correctly interpreting the results and for taking full advantage of `stewardship_connections()` to make customized shared stewardship maps relative to your context.
 
 ### Species selection
 
-Two thresholds control which species are included:
+There are three criteria that all species included in a shared stewardship map must meet:
+
+- They must be migratory as determined by `ebirdst_runs$is_resident`.
+- Pelagic species are excluded as determined by `ebirdst_runs$ocean_modeled`.
+- The species must have [quality scores](https://ebird.github.io/ebirdst/articles/status.html#species) of at least 1 for both the breeding and stationary non-breeding seasons.
+
+In addition, there are two user defined thresholds that control additional filtering:
 
 **Origin threshold** (`min_origin_threshold`, default 0.01%): a species must have at least 0.01% of its global population in the focal region during the origin season to be retained. This ensures the region has real stewardship responsibility. Raising the threshold focuses the analysis on species for which the region is especially important; lowering it broadens the species list to include species that use the region less intensively.
 
 **Migration threshold** (`min_migration_threshold`, default 85%): at least 85% of the origin-season proportion of population must be absent from the focal region in the destination season. This ensures species are genuinely migratory — residents or partial migrants that remain in the region year-round are excluded. Lowering this threshold would include species that spend significant time in both seasons in the focal region.
 
+By default, `stewardship_connections()` will include all species within a region that meet these criteria; however, in many cases practitioners may want to further subset the species included to just those of interest. For example, you may want to produce a shared stewardship map showing connections just for species of conservation concern, species within a specific taxonomic group (e.g., shorebirds), or species that breed in a particular habitat (e.g., grassland breeding birds). Use the `species` argument to control the set of species included, but note that all the criteria listed above will be applied in addition to further filter your list. As a simple example, we could recreate the New York State to Central America connections just for New World warbler species with:
+
+```{r ny-warblers}
+# all warblers, subset to those with eBird Status data products
+warblers <- ebird_taxonomy |> 
+  filter(
+    family == "Parulidae",
+    species_code %in% ebirdst_runs$species_code
+  )
+
+# generate shared stewardship surface for warblers breeding in New York State
+result_ny <- stewardship_connections(
+  species = warblers$species_code,
+  region_code = "USA-NY",
+  origin_season = "breeding",
+  destination_mask = ca_bbox
+)
+```
+
 ### Weighting
 
-Each retained species contributes to the output raster in proportion to its **stewardship weight** — the fraction of its global population in the focal region during the origin season. A species for which the focal region holds 15% of the global breeding population contributes three times as much as one for which it holds 5%. The final map therefore emphasizes the winter destinations of species that *depend most on the focal region* rather than treating all migratory species equally.
+Each retained species contributes to the output raster in proportion to its **stewardship weight** — the fraction of its global population in the focal region during the origin season. A species for which the focal region holds 15% of the global breeding population contributes three times as much as one for which it holds 5%. The final map therefore emphasizes the areas of concentration for species that *depend most on the origin region* rather than treating all migratory species equally.
 
 In region-code mode, the weight is derived from `max_week_percent_pop` in the pre-computed regional statistics. In polygon mode (see [Custom polygon mode](#polygon-mode)), it is computed directly from the raster data for a user-supplied boundary.
 
@@ -213,7 +239,7 @@ The `$weights` output table reports `weight` as the global stewardship fraction.
 
 ### Interpreting the output
 
-The output raster is a weighted sum of destination-season proportion-of-population rasters. Its absolute values are not directly interpretable as a probability or percentage, but its spatial pattern shows where the population supported by the focal region concentrates in the other season. It is a **conservation prioritization surface** — regions with high values are where the birds supported by your focal region need habitat, food, and protection.
+The output raster is a weighted sum of destination-season proportion-of-population rasters. Its absolute values are not directly interpretable as a probability or percentage, but its spatial pattern shows where the population supported by the focal region concentrates in the other season.
 
 **What it is not:** this is not a migratory connectivity metric. The individuals at a destination cell are not necessarily the same individuals that used the focal region. For bird-level connectivity, tracking data (banding, stable isotopes, telemetry) is required.
 

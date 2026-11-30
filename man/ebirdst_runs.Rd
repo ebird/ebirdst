@@ -5,7 +5,7 @@
 \alias{ebirdst_runs}
 \title{Data frame of species with eBird Status and Trends Data Products}
 \format{
-A data frame with 29 variables:
+A data frame with variables:
 \itemize{
 \item \code{species_code}: alphanumeric eBird species code uniquely identifying the
 species
