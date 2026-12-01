@@ -77,13 +77,17 @@
 #' @param origin_season character; the stationary season in which the focal
 #'   region is occupied: `"breeding"` (default) or `"nonbreeding"`. The
 #'   destination season is the opposite stationary season.
-#' @param include_migration_seasons logical; if `TRUE`, the weight for each
-#'   species also considers the fraction of the population within
+#' @param include_migration_seasons logical; **experimental.** If `TRUE`, the
+#'   weight for each species also considers the fraction of the population within
 #'   `origin_region` during the pre- and post-breeding migration seasons (taking
 #'   the maximum across all origin-season layers present). The default
 #'   `min_migration_threshold` is relaxed to `0.5` in this case. Applies only
-#'   to polygon mode and region-code mode; ignored in weights-table mode.
-#'   Defaults to `FALSE`.
+#'   to polygon mode and region-code mode; ignored in weights-table mode. This
+#'   experimental functionality is designed to include species that only pass
+#'   through `origin_region` during one of the migratory periods. However, it
+#'   often results in the inclusion of marginal species, such as rare vagrants,
+#'   that spend little time within the region, so results should be interpreted
+#'   with caution. Defaults to `FALSE`.
 #' @param min_origin_threshold numeric `[0, 1)`; minimum weight (fraction of
 #'   global population in the origin region during origin season(s)) required to
 #'   retain a species. Species with `weight < min_origin_threshold` are excluded
@@ -216,6 +220,14 @@ stewardship_connections <- function(
   ...
 ) {
   stopifnot(is_flag(include_migration_seasons))
+  if (include_migration_seasons) {
+    warning(
+      "`include_migration_seasons = TRUE` is experimental functionality. ",
+      "It is designed to include species that only pass through the origin ",
+      "region during a migratory period, but it often includes marginal ",
+      "species, such as rare vagrants, that spend little time in the region."
+    )
+  }
   stopifnot(
     is.numeric(min_origin_threshold),
     length(min_origin_threshold) == 1,

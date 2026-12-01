@@ -137,14 +137,17 @@ test_that("stewardship_connections() min_migration_threshold conditional default
   # default resolves to 0.85 without migration seasons, 0.5 with
   # we can confirm the function runs (or errors sensibly) in both cases
   # run with include_migration_seasons = TRUE to exercise the 0.5 default
-  result_mig <- suppressMessages(
-    stewardship_connections(
-      "yebsap-example",
-      origin_region = test_region,
-      include_migration_seasons = TRUE,
-      destination_mask = test_region,
-      resolution = "27km"
-    )
+  expect_warning(
+    result_mig <- suppressMessages(
+      stewardship_connections(
+        "yebsap-example",
+        origin_region = test_region,
+        include_migration_seasons = TRUE,
+        destination_mask = test_region,
+        resolution = "27km"
+      )
+    ),
+    "experimental"
   )
   expect_s4_class(result_mig$connection, "SpatRaster")
 })

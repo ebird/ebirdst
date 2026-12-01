@@ -273,27 +273,6 @@ result_poly$weights
 
 The polygon mode computes weights directly from the proportion-of-population rasters cropped to the supplied boundary — the same rasters used to build the connection surface. The `weight` values may differ slightly from the region-code mode equivalents because region-code mode uses pre-computed `max_week_percent_pop` statistics (the peak week in the season), whereas polygon mode uses the mean across all weeks in the stationary season.
 
-## Including migration seasons {#migration-seasons}
-
-For some species, the focal region is used as heavily or more heavily during migration than during the stationary breeding season. Setting `include_migration_seasons = TRUE` takes the maximum proportion of population across the breeding, pre-breeding migration, and post-breeding migration season layers, so species that concentrate in the region primarily as migrants can still be included. The default migration threshold is automatically relaxed to 50% in this case (since departure from a migratory stopover region is expected to be high).
-
-```{r migration-seasons, eval = FALSE}
-result_mig <- stewardship_connections(
-  species = focal_spp,
-  origin_region = wv_boundary,
-  origin_season = "breeding",
-  include_migration_seasons = TRUE,
-  destination_mask = st_bbox(
-    c(xmin = -118, xmax = -34, ymin = -30, ymax = 33),
-    crs = st_crs(4326)
-  ),
-  resolution = "27km"
-)
-result_mig$weights
-```
-
-The `max_origin_season` column in `$weights` identifies which season layer produced the maximum weight for each species, making it easy to see which species are primarily breeding residents versus migrants in the focal region.
-
 ## Custom weights {#weights-mode}
 
 Sometimes you want full control over which species are included and how they are weighted — for example, a targeted analysis focused on species of conservation concern, or equal-weight species to highlight geographic overlap independent of stewardship responsibility. **Weights-table mode** accepts a data frame with `species_code` and `weight` columns.
@@ -318,7 +297,7 @@ result_wl <- stewardship_connections(
 result_wl$weights
 ```
 
-Threshold arguments (`min_origin_threshold`, `min_migration_threshold`) and `include_migration_seasons` are ignored in weights-table mode — species are taken as supplied. This mode is especially useful for watch-list analyses, guild-specific studies, or any situation where you have external criteria for species selection and weighting.
+Threshold arguments (`min_origin_threshold`, `min_migration_threshold`) are ignored in weights-table mode — species are taken as supplied. This mode is especially useful for watch-list analyses, guild-specific studies, or any situation where you have external criteria for species selection and weighting.
 
 ## Writing results to disk {#write-to-disk}
 

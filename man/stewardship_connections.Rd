@@ -55,13 +55,17 @@ values are not permitted. Threshold arguments
 region is occupied: \code{"breeding"} (default) or \code{"nonbreeding"}. The
 destination season is the opposite stationary season.}
 
-\item{include_migration_seasons}{logical; if \code{TRUE}, the weight for each
-species also considers the fraction of the population within
+\item{include_migration_seasons}{logical; \strong{experimental.} If \code{TRUE}, the
+weight for each species also considers the fraction of the population within
 \code{origin_region} during the pre- and post-breeding migration seasons (taking
 the maximum across all origin-season layers present). The default
 \code{min_migration_threshold} is relaxed to \code{0.5} in this case. Applies only
-to polygon mode and region-code mode; ignored in weights-table mode.
-Defaults to \code{FALSE}.}
+to polygon mode and region-code mode; ignored in weights-table mode. This
+experimental functionality is designed to include species that only pass
+through \code{origin_region} during one of the migratory periods. However, it
+often results in the inclusion of marginal species, such as rare vagrants,
+that spend little time within the region, so results should be interpreted
+with caution. Defaults to \code{FALSE}.}
 
 \item{min_origin_threshold}{numeric \verb{[0, 1)}; minimum weight (fraction of
 global population in the origin region during origin season(s)) required to
