@@ -19,6 +19,7 @@ stewardship_connections(
   path = ebirdst_data_dir(),
   force = FALSE,
   show_progress = interactive(),
+  dry_run = FALSE,
   ...
 )
 }
@@ -114,11 +115,17 @@ fresh copy be downloaded anyway.}
 Defaults to \code{interactive()}, so downloads are silent in non-interactive
 sessions (e.g. scripts and R Markdown).}
 
+\item{dry_run}{logical; if \code{TRUE}, only derive the species weights and return
+the weights data frame, skipping the destination raster downloads and
+raster math. Useful for checking which species are retained, and with what
+weights, before committing to a full run. Defaults to \code{FALSE}.}
+
 \item{...}{additional arguments passed to \code{\link[terra:writeRaster]{terra::writeRaster()}} when
 \code{filename} is supplied.}
 }
 \value{
-A named list with two elements:
+If \code{dry_run = TRUE}, only the \code{weights} data frame described below.
+Otherwise, a named list with two elements:
 \itemize{
 \item \code{connection}: a single-layer \link[terra:SpatRaster]{SpatRaster} giving the
 stewardship connection surface — the weighted sum of destination-season

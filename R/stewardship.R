@@ -116,11 +116,16 @@
 #'   returned in memory only. When `filename` is supplied the return value is
 #'   invisible and additional arguments in `...` are passed to
 #'   [terra::writeRaster()].
+#' @param dry_run logical; if `TRUE`, only derive the species weights and return
+#'   the weights data frame, skipping the destination raster downloads and
+#'   raster math. Useful for checking which species are retained, and with what
+#'   weights, before committing to a full run. Defaults to `FALSE`.
 #' @inheritParams load_raster
 #' @param ... additional arguments passed to [terra::writeRaster()] when
 #'   `filename` is supplied.
 #'
-#' @return A named list with two elements:
+#' @return If `dry_run = TRUE`, only the `weights` data frame described below.
+#'   Otherwise, a named list with two elements:
 #'   - `connection`: a single-layer [SpatRaster][terra::SpatRaster] giving the
 #'     stewardship connection surface — the weighted sum of destination-season
 #'     proportion-of-population rasters, with each species weighted by the
@@ -217,9 +222,11 @@ stewardship_connections <- function(
   path = ebirdst_data_dir(),
   force = FALSE,
   show_progress = interactive(),
+  dry_run = FALSE,
   ...
 ) {
   stopifnot(is_flag(include_migration_seasons))
+  stopifnot(is_flag(dry_run))
   if (include_migration_seasons) {
     warning(
       "`include_migration_seasons = TRUE` is experimental functionality. ",
@@ -330,6 +337,10 @@ stewardship_connections <- function(
     )
   }
   message(msg)
+
+  if (dry_run) {
+    return(weights_df)
+  }
 
   # phase 2: accumulate destination rasters weighted by species weights
   retained_codes <- weights_df$species_code

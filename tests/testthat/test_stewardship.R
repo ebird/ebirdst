@@ -117,6 +117,40 @@ test_that("stewardship_connections() integration smoke test with yebsap-example"
   expect_true("rel_pct_decrease" %in% names(result$weights))
 })
 
+test_that("stewardship_connections() dry_run returns only the weights", {
+  result <- suppressMessages(
+    stewardship_connections(
+      "yebsap-example",
+      origin_region = test_region,
+      dry_run = TRUE,
+      resolution = "27km"
+    )
+  )
+  expect_s3_class(result, "data.frame")
+  expect_named(
+    result,
+    c(
+      "species_code",
+      "common_name",
+      "origin_season",
+      "weight",
+      "rel_pct_decrease"
+    )
+  )
+  expect_equal(nrow(result), 1L)
+
+  wt <- data.frame(species_code = "yebsap-example", weight = 0.3)
+  result_wt <- suppressMessages(
+    stewardship_connections(species_weights = wt, dry_run = TRUE)
+  )
+  expect_s3_class(result_wt, "data.frame")
+  expect_equal(result_wt$weight, 0.3)
+  expect_error(
+    stewardship_connections(species_weights = wt, dry_run = "yes"),
+    class = "simpleError"
+  )
+})
+
 test_that("stewardship_connections() errors when no species retained", {
   # min_origin_threshold above any plausible weight → no species retained
   expect_error(
