@@ -2,6 +2,7 @@
 
 ``` r
 
+library(auk)
 library(dplyr)
 library(ebirdst)
 library(ggplot2)
@@ -316,14 +317,31 @@ United States matching the pattern found by Lello-Smith et al. (2026)
 for the Selva Maya: the northernmost forests of Mesoamerica are most
 strongly connected to the eastern deciduous forest belt.
 
-## How the method works
+## Methodology details
 
-Understanding the methodology helps practitioners interpret the output
-and make informed decisions about thresholds and inputs.
+The previous two examples demonstrated how shared stewardship maps can
+be made quickly using primarily default parameters to
+[`stewardship_connections()`](https://ebird.github.io/ebirdst/reference/stewardship_connections.md);
+however, understanding the details of methodology is necessary both for
+correctly interpreting the results and for taking full advantage of
+[`stewardship_connections()`](https://ebird.github.io/ebirdst/reference/stewardship_connections.md)
+to make customized shared stewardship maps relative to your context.
 
 ### Species selection
 
-Two thresholds control which species are included:
+There are three criteria that all species included in a shared
+stewardship map must meet:
+
+- They must be migratory as determined by `ebirdst_runs$is_resident`.
+- Pelagic species are excluded as determined by
+  `ebirdst_runs$ocean_modeled`.
+- The species must have [quality
+  scores](https://ebird.github.io/ebirdst/articles/status.html#species)
+  of at least 1 for both the breeding and stationary non-breeding
+  seasons.
+
+In addition, there are two user defined thresholds that control
+additional filtering:
 
 **Origin threshold** (`min_origin_threshold`, default 0.01%): a species
 must have at least 0.01% of its global population in the focal region
@@ -341,6 +359,38 @@ the region year-round are excluded. Lowering this threshold would
 include species that spend significant time in both seasons in the focal
 region.
 
+By default,
+[`stewardship_connections()`](https://ebird.github.io/ebirdst/reference/stewardship_connections.md)
+will include all species within a region that meet these criteria;
+however, in many cases practitioners may want to further subset the
+species included to just those of interest. For example, you may want to
+produce a shared stewardship map showing connections just for species of
+conservation concern, species within a specific taxonomic group (e.g.,
+shorebirds), or species that breed in a particular habitat (e.g.,
+grassland breeding birds). Use the `species` argument to control the set
+of species included, but note that all the criteria listed above will be
+applied in addition to further filter your list. As a simple example, we
+could recreate the New York State to Central America connections just
+for New World warbler species with:
+
+``` r
+
+# all warblers, subset to those with eBird Status data products
+warblers <- ebird_taxonomy |> 
+  filter(
+    family == "Parulidae",
+    species_code %in% ebirdst_runs$species_code
+  )
+
+# generate shared stewardship surface for warblers breeding in New York State
+result_ny <- stewardship_connections(
+  species = warblers$species_code,
+  region_code = "USA-NY",
+  origin_season = "breeding",
+  destination_mask = ca_bbox
+)
+```
+
 ### Weighting
 
 Each retained species contributes to the output raster in proportion to
@@ -348,8 +398,8 @@ its **stewardship weight** — the fraction of its global population in
 the focal region during the origin season. A species for which the focal
 region holds 15% of the global breeding population contributes three
 times as much as one for which it holds 5%. The final map therefore
-emphasizes the winter destinations of species that *depend most on the
-focal region* rather than treating all migratory species equally.
+emphasizes the areas of concentration for species that *depend most on
+the origin region* rather than treating all migratory species equally.
 
 In region-code mode, the weight is derived from `max_week_percent_pop`
 in the pre-computed regional statistics. In polygon mode (see [Custom
@@ -371,9 +421,7 @@ The output raster is a weighted sum of destination-season
 proportion-of-population rasters. Its absolute values are not directly
 interpretable as a probability or percentage, but its spatial pattern
 shows where the population supported by the focal region concentrates in
-the other season. It is a **conservation prioritization surface** —
-regions with high values are where the birds supported by your focal
-region need habitat, food, and protection.
+the other season.
 
 **What it is not:** this is not a migratory connectivity metric. The
 individuals at a destination cell are not necessarily the same
@@ -422,38 +470,6 @@ region-code mode uses pre-computed `max_week_percent_pop` statistics
 (the peak week in the season), whereas polygon mode uses the mean across
 all weeks in the stationary season.
 
-## Including migration seasons
-
-For some species, the focal region is used as heavily or more heavily
-during migration than during the stationary breeding season. Setting
-`include_migration_seasons = TRUE` takes the maximum proportion of
-population across the breeding, pre-breeding migration, and
-post-breeding migration season layers, so species that concentrate in
-the region primarily as migrants can still be included. The default
-migration threshold is automatically relaxed to 50% in this case (since
-departure from a migratory stopover region is expected to be high).
-
-``` r
-
-result_mig <- stewardship_connections(
-  species = focal_spp,
-  origin_region = wv_boundary,
-  origin_season = "breeding",
-  include_migration_seasons = TRUE,
-  destination_mask = st_bbox(
-    c(xmin = -118, xmax = -34, ymin = -30, ymax = 33),
-    crs = st_crs(4326)
-  ),
-  resolution = "27km"
-)
-result_mig$weights
-```
-
-The `max_origin_season` column in `$weights` identifies which season
-layer produced the maximum weight for each species, making it easy to
-see which species are primarily breeding residents versus migrants in
-the focal region.
-
 ## Custom weights
 
 Sometimes you want full control over which species are included and how
@@ -486,10 +502,10 @@ result_wl$weights
 ```
 
 Threshold arguments (`min_origin_threshold`, `min_migration_threshold`)
-and `include_migration_seasons` are ignored in weights-table mode —
-species are taken as supplied. This mode is especially useful for
-watch-list analyses, guild-specific studies, or any situation where you
-have external criteria for species selection and weighting.
+are ignored in weights-table mode — species are taken as supplied. This
+mode is especially useful for watch-list analyses, guild-specific
+studies, or any situation where you have external criteria for species
+selection and weighting.
 
 ## Writing results to disk
 

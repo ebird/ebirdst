@@ -25,9 +25,10 @@
   Partners in Flight (2023) and Lello-Smith et al. (2026).
 - New vignette “Shared stewardship connections for migratory birds”
   covering both directions, all three input modes, `tidyterra`+ggplot2
-  mapping, and methodology for practitioners; the stewardship section
-  has been removed from the applications vignette with a cross-reference
-  to the new article.
+  mapping, and methodology for practitioners; the
+  `include_migration_seasons` argument is experimental and issues a
+  warning when `TRUE`; the stewardship section has been removed from the
+  applications vignette with a cross-reference to the new article.
 
 ## ebirdst 4.2023.1
 

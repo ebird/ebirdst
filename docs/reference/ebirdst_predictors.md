@@ -19,7 +19,7 @@ ebirdst_predictors
 
 ## Format
 
-A data frame with 4 columns:
+A data frame with columns:
 
 - `predictor`: predictor name.
 

@@ -1046,9 +1046,9 @@ problems with a broad range of objectives and constraints.
 ## Migratory bird stewardship connections
 
 For a thorough treatment of migratory bird stewardship connections —
-including region-code mode, custom polygon mode, migration season
-handling, and both breeding→non-breeding and non-breeding→breeding
-directions — see the [Shared stewardship connections
+including region-code mode, custom polygon mode, and both
+breeding→non-breeding and non-breeding→breeding directions — see the
+[Shared stewardship connections
 vignette](https://ebird.github.io/ebirdst/articles/stewardship.md).
 
 ## Assessing model performance

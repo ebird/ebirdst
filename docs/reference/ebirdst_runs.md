@@ -12,7 +12,7 @@ ebirdst_runs
 
 ## Format
 
-A data frame with 29 variables:
+A data frame with variables:
 
 - `species_code`: alphanumeric eBird species code uniquely identifying
   the species

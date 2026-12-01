@@ -73,7 +73,8 @@
 
     <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cornelllabofornithology.github.io/auk/" class="external-link">auk</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ebird.github.io/ebirdst/">ebirdst</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://docs.ropensci.org/rnaturalearth/" class="external-link">rnaturalearth</a></span><span class="op">)</span></span>
@@ -263,29 +264,53 @@
 </div>
 </div>
 <p>The breeding hotspots concentrate across the eastern and southeastern United States matching the pattern found by Lello-Smith et al. (2026) for the Selva Maya: the northernmost forests of Mesoamerica are most strongly connected to the eastern deciduous forest belt.</p>
-</section><section class="level2"><h2 id="methodology">How the method works<a class="anchor" aria-label="anchor" href="#methodology"></a>
+</section><section class="level2"><h2 id="methodology">Methodology details<a class="anchor" aria-label="anchor" href="#methodology"></a>
 </h2>
-<p>Understanding the methodology helps practitioners interpret the output and make informed decisions about thresholds and inputs.</p>
+<p>The previous two examples demonstrated how shared stewardship maps can be made quickly using primarily default parameters to <code><a href="../reference/stewardship_connections.html">stewardship_connections()</a></code>; however, understanding the details of methodology is necessary both for correctly interpreting the results and for taking full advantage of <code><a href="../reference/stewardship_connections.html">stewardship_connections()</a></code> to make customized shared stewardship maps relative to your context.</p>
 <section class="level3"><h3 id="species-selection">Species selection<a class="anchor" aria-label="anchor" href="#species-selection"></a>
 </h3>
-<p>Two thresholds control which species are included:</p>
+<p>There are three criteria that all species included in a shared stewardship map must meet:</p>
+<ul>
+<li>They must be migratory as determined by <code>ebirdst_runs$is_resident</code>.</li>
+<li>Pelagic species are excluded as determined by <code>ebirdst_runs$ocean_modeled</code>.</li>
+<li>The species must have <a href="https://ebird.github.io/ebirdst/articles/status.html#species">quality scores</a> of at least 1 for both the breeding and stationary non-breeding seasons.</li>
+</ul>
+<p>In addition, there are two user defined thresholds that control additional filtering:</p>
 <p><strong>Origin threshold</strong> (<code>min_origin_threshold</code>, default 0.01%): a species must have at least 0.01% of its global population in the focal region during the origin season to be retained. This ensures the region has real stewardship responsibility. Raising the threshold focuses the analysis on species for which the region is especially important; lowering it broadens the species list to include species that use the region less intensively.</p>
 <p><strong>Migration threshold</strong> (<code>min_migration_threshold</code>, default 85%): at least 85% of the origin-season proportion of population must be absent from the focal region in the destination season. This ensures species are genuinely migratory — residents or partial migrants that remain in the region year-round are excluded. Lowering this threshold would include species that spend significant time in both seasons in the focal region.</p>
+<p>By default, <code><a href="../reference/stewardship_connections.html">stewardship_connections()</a></code> will include all species within a region that meet these criteria; however, in many cases practitioners may want to further subset the species included to just those of interest. For example, you may want to produce a shared stewardship map showing connections just for species of conservation concern, species within a specific taxonomic group (e.g., shorebirds), or species that breed in a particular habitat (e.g., grassland breeding birds). Use the <code>species</code> argument to control the set of species included, but note that all the criteria listed above will be applied in addition to further filter your list. As a simple example, we could recreate the New York State to Central America connections just for New World warbler species with:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># all warblers, subset to those with eBird Status data products</span></span>
+<span><span class="va">warblers</span> <span class="op">&lt;-</span> <span class="va">ebird_taxonomy</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
+<span>    <span class="va">family</span> <span class="op">==</span> <span class="st">"Parulidae"</span>,</span>
+<span>    <span class="va">species_code</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="va">ebirdst_runs</span><span class="op">$</span><span class="va">species_code</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="co"># generate shared stewardship surface for warblers breeding in New York State</span></span>
+<span><span class="va">result_ny</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/stewardship_connections.html">stewardship_connections</a></span><span class="op">(</span></span>
+<span>  species <span class="op">=</span> <span class="va">warblers</span><span class="op">$</span><span class="va">species_code</span>,</span>
+<span>  region_code <span class="op">=</span> <span class="st">"USA-NY"</span>,</span>
+<span>  origin_season <span class="op">=</span> <span class="st">"breeding"</span>,</span>
+<span>  destination_mask <span class="op">=</span> <span class="va">ca_bbox</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
 </section><section class="level3"><h3 id="weighting">Weighting<a class="anchor" aria-label="anchor" href="#weighting"></a>
 </h3>
-<p>Each retained species contributes to the output raster in proportion to its <strong>stewardship weight</strong> — the fraction of its global population in the focal region during the origin season. A species for which the focal region holds 15% of the global breeding population contributes three times as much as one for which it holds 5%. The final map therefore emphasizes the winter destinations of species that <em>depend most on the focal region</em> rather than treating all migratory species equally.</p>
+<p>Each retained species contributes to the output raster in proportion to its <strong>stewardship weight</strong> — the fraction of its global population in the focal region during the origin season. A species for which the focal region holds 15% of the global breeding population contributes three times as much as one for which it holds 5%. The final map therefore emphasizes the areas of concentration for species that <em>depend most on the origin region</em> rather than treating all migratory species equally.</p>
 <p>In region-code mode, the weight is derived from <code>max_week_percent_pop</code> in the pre-computed regional statistics. In polygon mode (see <a href="#polygon-mode">Custom polygon mode</a>), it is computed directly from the raster data for a user-supplied boundary.</p>
 <p>The <code>$weights</code> output table reports <code>weight</code> as the global stewardship fraction. For practitioners whose mandate is continental rather than global, the <code>total_pop_percent</code> column in <code><a href="../reference/ebirdst_regional_stats.html">ebirdst_regional_stats()</a></code> gives the population fraction relative to the global total, while <code>continent_pop_percent</code> gives the fraction within the continent — either can be used to construct a custom weights table (see <a href="#weights-mode">Custom weights</a>).</p>
 </section><section class="level3"><h3 id="interpreting-the-output">Interpreting the output<a class="anchor" aria-label="anchor" href="#interpreting-the-output"></a>
 </h3>
-<p>The output raster is a weighted sum of destination-season proportion-of-population rasters. Its absolute values are not directly interpretable as a probability or percentage, but its spatial pattern shows where the population supported by the focal region concentrates in the other season. It is a <strong>conservation prioritization surface</strong> — regions with high values are where the birds supported by your focal region need habitat, food, and protection.</p>
+<p>The output raster is a weighted sum of destination-season proportion-of-population rasters. Its absolute values are not directly interpretable as a probability or percentage, but its spatial pattern shows where the population supported by the focal region concentrates in the other season.</p>
 <p><strong>What it is not:</strong> this is not a migratory connectivity metric. The individuals at a destination cell are not necessarily the same individuals that used the focal region. For bird-level connectivity, tracking data (banding, stable isotopes, telemetry) is required.</p>
 </section></section><section class="level2"><h2 id="polygon-mode">Custom polygon mode<a class="anchor" aria-label="anchor" href="#polygon-mode"></a>
 </h2>
 <p>Region-code mode works for areas with pre-computed statistics (countries, states, provinces). For a custom boundary — a watershed, a protected area, an IBA — use <strong>polygon mode</strong>: supply an <code>sf</code> or <code>SpatVector</code> polygon as <code>origin_region</code> and an explicit list of species.</p>
 <p>Here we reproduce the West Virginia analysis using the state boundary from <code>rnaturalearth</code>, limited to five focal Appalachian neotropical warblers to keep the example fast to run:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wv_boundary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.ropensci.org/rnaturalearth/reference/ne_states.html" class="external-link">ne_states</a></span><span class="op">(</span></span>
 <span>  country <span class="op">=</span> <span class="st">"United States of America"</span>,</span>
 <span>  returnclass <span class="op">=</span> <span class="st">"sf"</span></span>
@@ -307,25 +332,6 @@
 <span><span class="va">result_poly</span><span class="op">$</span><span class="va">weights</span></span></code></pre></div>
 </div>
 <p>The polygon mode computes weights directly from the proportion-of-population rasters cropped to the supplied boundary — the same rasters used to build the connection surface. The <code>weight</code> values may differ slightly from the region-code mode equivalents because region-code mode uses pre-computed <code>max_week_percent_pop</code> statistics (the peak week in the season), whereas polygon mode uses the mean across all weeks in the stationary season.</p>
-</section><section class="level2"><h2 id="migration-seasons">Including migration seasons<a class="anchor" aria-label="anchor" href="#migration-seasons"></a>
-</h2>
-<p>For some species, the focal region is used as heavily or more heavily during migration than during the stationary breeding season. Setting <code>include_migration_seasons = TRUE</code> takes the maximum proportion of population across the breeding, pre-breeding migration, and post-breeding migration season layers, so species that concentrate in the region primarily as migrants can still be included. The default migration threshold is automatically relaxed to 50% in this case (since departure from a migratory stopover region is expected to be high).</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result_mig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/stewardship_connections.html">stewardship_connections</a></span><span class="op">(</span></span>
-<span>  species <span class="op">=</span> <span class="va">focal_spp</span>,</span>
-<span>  origin_region <span class="op">=</span> <span class="va">wv_boundary</span>,</span>
-<span>  origin_season <span class="op">=</span> <span class="st">"breeding"</span>,</span>
-<span>  include_migration_seasons <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  destination_mask <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="op">-</span><span class="fl">118</span>, xmax <span class="op">=</span> <span class="op">-</span><span class="fl">34</span>, ymin <span class="op">=</span> <span class="op">-</span><span class="fl">30</span>, ymax <span class="op">=</span> <span class="fl">33</span><span class="op">)</span>,</span>
-<span>    crs <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  resolution <span class="op">=</span> <span class="st">"27km"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">result_mig</span><span class="op">$</span><span class="va">weights</span></span></code></pre></div>
-</div>
-<p>The <code>max_origin_season</code> column in <code>$weights</code> identifies which season layer produced the maximum weight for each species, making it easy to see which species are primarily breeding residents versus migrants in the focal region.</p>
 </section><section class="level2"><h2 id="weights-mode">Custom weights<a class="anchor" aria-label="anchor" href="#weights-mode"></a>
 </h2>
 <p>Sometimes you want full control over which species are included and how they are weighted — for example, a targeted analysis focused on species of conservation concern, or equal-weight species to highlight geographic overlap independent of stewardship responsibility. <strong>Weights-table mode</strong> accepts a data frame with <code>species_code</code> and <code>weight</code> columns.</p>
@@ -348,7 +354,7 @@
 <span><span class="op">)</span></span>
 <span><span class="va">result_wl</span><span class="op">$</span><span class="va">weights</span></span></code></pre></div>
 </div>
-<p>Threshold arguments (<code>min_origin_threshold</code>, <code>min_migration_threshold</code>) and <code>include_migration_seasons</code> are ignored in weights-table mode — species are taken as supplied. This mode is especially useful for watch-list analyses, guild-specific studies, or any situation where you have external criteria for species selection and weighting.</p>
+<p>Threshold arguments (<code>min_origin_threshold</code>, <code>min_migration_threshold</code>) are ignored in weights-table mode — species are taken as supplied. This mode is especially useful for watch-list analyses, guild-specific studies, or any situation where you have external criteria for species selection and weighting.</p>
 </section><section class="level2"><h2 id="write-to-disk">Writing results to disk<a class="anchor" aria-label="anchor" href="#write-to-disk"></a>
 </h2>
 <p>For large species lists or fine resolutions (3 km), the connection raster can be written directly to a GeoTIFF rather than returned in memory. Pass a file path to the <code>filename</code> argument; additional arguments are forwarded to <code><a href="https://rspatial.github.io/terra/reference/writeRaster.html" class="external-link">writeRaster()</a></code>:</p>

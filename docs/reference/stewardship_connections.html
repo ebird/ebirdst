@@ -131,13 +131,17 @@ destination season is the opposite stationary season.</p></dd>
 
 
 <dt id="arg-include-migration-seasons">include_migration_seasons<a class="anchor" aria-label="anchor" href="#arg-include-migration-seasons"></a></dt>
-<dd><p>logical; if <code>TRUE</code>, the weight for each
-species also considers the fraction of the population within
+<dd><p>logical; <strong>experimental.</strong> If <code>TRUE</code>, the
+weight for each species also considers the fraction of the population within
 <code>origin_region</code> during the pre- and post-breeding migration seasons (taking
 the maximum across all origin-season layers present). The default
 <code>min_migration_threshold</code> is relaxed to <code>0.5</code> in this case. Applies only
-to polygon mode and region-code mode; ignored in weights-table mode.
-Defaults to <code>FALSE</code>.</p></dd>
+to polygon mode and region-code mode; ignored in weights-table mode. This
+experimental functionality is designed to include species that only pass
+through <code>origin_region</code> during one of the migratory periods. However, it
+often results in the inclusion of marginal species, such as rare vagrants,
+that spend little time within the region, so results should be interpreted
+with caution. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-min-origin-threshold">min_origin_threshold<a class="anchor" aria-label="anchor" href="#arg-min-origin-threshold"></a></dt>

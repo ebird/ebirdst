@@ -43,7 +43,9 @@ such as features that will later be used in model training.}
 \item{coords}{character; names of the spatial and temporal coordinates. By
 default the spatial coordinates should be \code{longitude} and \code{latitude}, and
 the temporal coordinate should be \code{day_of_year}. Provide only the two
-spatial coordinates to perform spatial-only sampling.}
+spatial coordinates to perform spatial-only sampling; in this case, if
+\code{res} is not specified, the temporal component of the default resolution
+is dropped.}
 
 \item{is_lonlat}{logical; if the points are in unprojected, lon-lat
 coordinates. In this case, the points will be projected to an equal area
@@ -55,7 +57,9 @@ coordinate system prior to sampling, and resolution should therefore be
 provided in units of meters. The temporal resolution should be in the
 native units of the time coordinate in the input data frame, typically it
 will be a number of days. Provide only the two spatial resolutions to
-perform spatial-only sampling.}
+perform spatial-only sampling. If only two spatial \code{coords} are given and
+\code{res} is not specified, the default spatial resolution is used without a
+temporal component.}
 
 \item{jitter_grid}{logical; whether to jitter the location of the origin of
 the grid to introduce some randomness.}
@@ -158,7 +162,9 @@ The sampling grid is defined, and assignment of locations to cells occurs, in
 how the grid is generated and locations are assigned. Note that providing a
 2-element vector to \code{res} drops the time component of the grid and
 spatial-only subsampling is performed; in that case any temporal coordinate
-named in \code{coords} is ignored.
+named in \code{coords} is ignored. Similarly, providing only the two spatial
+coordinates to \code{coords} while leaving \code{res} at its default performs
+spatial-only subsampling at the default spatial resolution.
 }
 \examples{
 set.seed(1)

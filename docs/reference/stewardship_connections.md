@@ -79,12 +79,18 @@ stewardship_connections(
 
 - include_migration_seasons:
 
-  logical; if `TRUE`, the weight for each species also considers the
-  fraction of the population within `origin_region` during the pre- and
-  post-breeding migration seasons (taking the maximum across all
-  origin-season layers present). The default `min_migration_threshold`
-  is relaxed to `0.5` in this case. Applies only to polygon mode and
-  region-code mode; ignored in weights-table mode. Defaults to `FALSE`.
+  logical; **experimental.** If `TRUE`, the weight for each species also
+  considers the fraction of the population within `origin_region` during
+  the pre- and post-breeding migration seasons (taking the maximum
+  across all origin-season layers present). The default
+  `min_migration_threshold` is relaxed to `0.5` in this case. Applies
+  only to polygon mode and region-code mode; ignored in weights-table
+  mode. This experimental functionality is designed to include species
+  that only pass through `origin_region` during one of the migratory
+  periods. However, it often results in the inclusion of marginal
+  species, such as rare vagrants, that spend little time within the
+  region, so results should be interpreted with caution. Defaults to
+  `FALSE`.
 
 - min_origin_threshold:
 

@@ -125,9 +125,26 @@ test_that("grid_sample() spatial-only grid", {
   )
   expect_true(all(lengths(strsplit(sampled_id$.cell_id, "-")) == 2L))
 
-  # a spacetime res needs a temporal coordinate
+  # spatial-only coords drop the temporal component of the default res
+  set.seed(1)
+  sampled_default <- grid_sample(
+    checklists,
+    coords = c("longitude", "latitude"),
+    jitter_grid = FALSE
+  )
+  set.seed(1)
+  expect_equal(
+    sampled_default,
+    grid_sample(checklists, res = c(3000, 3000), jitter_grid = FALSE)
+  )
+
+  # an explicit spacetime res still needs a temporal coordinate
   expect_error(
-    grid_sample(checklists, coords = c("longitude", "latitude")),
+    grid_sample(
+      checklists,
+      coords = c("longitude", "latitude"),
+      res = c(3000, 3000, 7)
+    ),
     "spatial-only sampling"
   )
 })
@@ -213,6 +230,23 @@ test_that("grid_sample_stratified() spatial-only grid", {
       checklists,
       coords = c("longitude", "latitude"),
       res = res_xy,
+      jitter_grid = FALSE
+    )
+  )
+
+  # spatial-only coords drop the temporal component of the default res
+  set.seed(1)
+  sampled_default <- grid_sample_stratified(
+    checklists,
+    coords = c("longitude", "latitude"),
+    jitter_grid = FALSE
+  )
+  set.seed(1)
+  expect_equal(
+    sampled_default,
+    grid_sample_stratified(
+      checklists,
+      res = c(3000, 3000),
       jitter_grid = FALSE
     )
   )

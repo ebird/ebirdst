@@ -8,7 +8,9 @@
 #' @param coords character; names of the spatial and temporal coordinates. By
 #'   default the spatial coordinates should be `longitude` and `latitude`, and
 #'   the temporal coordinate should be `day_of_year`. Provide only the two
-#'   spatial coordinates to perform spatial-only sampling.
+#'   spatial coordinates to perform spatial-only sampling; in this case, if
+#'   `res` is not specified, the temporal component of the default resolution
+#'   is dropped.
 #' @param is_lonlat logical; if the points are in unprojected, lon-lat
 #'   coordinates. In this case, the points will be projected to an equal area
 #'   Eckert IV CRS prior to grid assignment.
@@ -18,7 +20,9 @@
 #'   provided in units of meters. The temporal resolution should be in the
 #'   native units of the time coordinate in the input data frame, typically it
 #'   will be a number of days. Provide only the two spatial resolutions to
-#'   perform spatial-only sampling.
+#'   perform spatial-only sampling. If only two spatial `coords` are given and
+#'   `res` is not specified, the default spatial resolution is used without a
+#'   temporal component.
 #' @param jitter_grid logical; whether to jitter the location of the origin of
 #'   the grid to introduce some randomness.
 #' @param sample_size_per_cell integer; number of observations to sample from
@@ -44,7 +48,9 @@
 #' how the grid is generated and locations are assigned. Note that providing a
 #' 2-element vector to `res` drops the time component of the grid and
 #' spatial-only subsampling is performed; in that case any temporal coordinate
-#' named in `coords` is ignored.
+#' named in `coords` is ignored. Similarly, providing only the two spatial
+#' coordinates to `coords` while leaving `res` at its default performs
+#' spatial-only subsampling at the default spatial resolution.
 #'
 #' @return A data frame of the spatiotemporally sampled data.
 #' @export
@@ -124,6 +130,11 @@ grid_sample <- function(
     cell_sample_prop <= 1
   )
   stopifnot(is_flag(keep_cell_id))
+
+  # spatial-only coords drop the temporal component of the default res
+  if (missing(res)) {
+    res <- res[seq_along(coords)]
+  }
   coords <- resolve_coords(coords, res)
 
   # handle edge case of no observations
@@ -296,7 +307,8 @@ grid_sample_stratified <- function(
   dots <- list(...)
   grid_res <- dots[["res"]]
   if (is.null(grid_res)) {
-    grid_res <- eval(formals(grid_sample)[["res"]])
+    # spatial-only coords drop the temporal component of the default res
+    grid_res <- eval(formals(grid_sample)[["res"]])[seq_along(coords)]
   }
   grid_jitter <- dots[["jitter_grid"]]
   if (is.null(grid_jitter)) {
