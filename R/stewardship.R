@@ -27,7 +27,7 @@
 #' - **Weights-table mode** (`species_weights`): provide a data frame with
 #' columns `species_code` and `weight` (numeric, non-negative). Weights are used
 #' as supplied; threshold arguments and `include_migration_seasons` are ignored.
-#' `species` optionally subsets the rows.
+#' `species` optionally subsets the rows of the provided data frame.
 #'
 #' **Species selection note:** There is significant download and compute cost
 #' for processing large numbers of species. For the custom polygon mode, the
@@ -134,7 +134,7 @@
 #'     - `species_code`: the alphanumeric eBird species code.
 #'     - `common_name`: the English common name.
 #'     - `origin_season`: which origin-season produced the proportion of
-#'     population `NA` in weights-table mode.
+#'     population (`weight`). `NA` in weights-table mode.
 #'     - `weight`: fraction of global population in the origin region during the
 #'     origin season(s). In region-code mode this is `total_pop_percent` from
 #'     [ebirdst_regional_stats()]; in weights-table mode it is the user-supplied
