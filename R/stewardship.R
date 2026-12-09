@@ -503,7 +503,7 @@ importance_breaks <- function(
   r_class <- terra::classify(x, rcl, include.lowest = TRUE, right = FALSE)
   # terra::classify() retains original values for unmatched cells;
   # explicitly mask cells below the first interval's lower bound
-  r_class[x < breaks[2]] <- NA
+  r_class[x < breaks[2]] <- 0
   return(r_class)
 }
 
