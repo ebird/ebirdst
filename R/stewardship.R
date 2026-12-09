@@ -821,8 +821,13 @@ stewardship_weights_table <- function(species_weights, species) {
 
   if (anyDuplicated(species_weights$species_code) > 0) {
     stop(
-      "species_weights contains duplicate species_code values. ",
-      "Remove duplicates and try again."
+      "species_weights contains duplicate species_code:\n ",
+      paste(
+        "-",
+        species_weights$species_code[duplicated(species_weights$species_code)],
+        collapse = "\n "
+      ),
+      "\nRemove duplicates and try again."
     )
   }
 
