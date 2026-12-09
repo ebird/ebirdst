@@ -43,7 +43,7 @@ test_that("stewardship_connections() errors on unknown species", {
   )
 })
 
-test_that("stewardship_connections() errors on residents and failed-review species", {
+test_that("stewardship_connections() polygon-mode errors on residents and failed-review species", {
   # ostric2 is a resident; tunbeg1 has breeding_quality == 0
   expect_error(
     stewardship_connections(
@@ -354,6 +354,24 @@ test_that("stewardship_connections() species_weights errors on duplicate species
       destination_mask = test_region
     ),
     "duplicate"
+  )
+})
+
+
+test_that("stewardship_connections() species_weights errors on residents and failed-review species", {
+  expect_error(
+    stewardship_connections(
+      resolution = "27km",
+      species_weights = data.frame(species_code = "conwar", weight = .2)
+    ),
+    "failed expert review"
+  )
+  expect_error(
+    stewardship_connections(
+      resolution = "27km",
+      species_weights = data.frame(species_code = "bkcchi", weight = .2)
+    ),
+    "resident"
   )
 })
 
