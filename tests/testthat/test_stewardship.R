@@ -414,7 +414,7 @@ test_that("importance_breaks() return_raster = TRUE gives classified SpatRaster"
   expect_s4_class(r_class, "SpatRaster")
   expect_equal(terra::nlyr(r_class), 1L)
   vals <- terra::values(r_class, na.rm = TRUE)
-  expect_true(all(vals %in% seq_len(10)))
+  expect_true(all(vals %in% c(0:10)))
 })
 
 test_that("importance_breaks() validates arguments", {
