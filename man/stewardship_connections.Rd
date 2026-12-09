@@ -136,7 +136,7 @@ fraction of its global population in the origin region.
 \item \code{species_code}: the alphanumeric eBird species code.
 \item \code{common_name}: the English common name.
 \item \code{origin_season}: which origin-season produced the proportion of
-population \code{NA} in weights-table mode.
+population (\code{weight}). \code{NA} in weights-table mode.
 \item \code{weight}: fraction of global population in the origin region during the
 origin season(s). In region-code mode this is \code{total_pop_percent} from
 \code{\link[=ebirdst_regional_stats]{ebirdst_regional_stats()}}; in weights-table mode it is the user-supplied
@@ -176,7 +176,7 @@ proportion-of-population within the supplied polygon.
 \item \strong{Weights-table mode} (\code{species_weights}): provide a data frame with
 columns \code{species_code} and \code{weight} (numeric, non-negative). Weights are used
 as supplied; threshold arguments and \code{include_migration_seasons} are ignored.
-\code{species} optionally subsets the rows.
+\code{species} optionally subsets the rows of the provided data frame.
 }
 
 \strong{Species selection note:} There is significant download and compute cost
