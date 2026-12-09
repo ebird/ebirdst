@@ -42,7 +42,7 @@ Specifically, we define a focal region (e.g., New York, USA), an origin season (
 
 > **Important:** This rasters resulting from this workflow shows *multispecies abundance concentrations*, not tracked *migratory connectivity*. The individual birds in a highlighted destination cell are not necessarily the same individuals that used the focal region in the other season. For site-level connectivity, tracking data (banding, telemetry, stable isotopes) is required. This framework is best suited for regional-scale conservation planning and partnership identification.
 
-This vignette starts with two simple examples showing the basic functionality of the shared stewardship framework, then dives deeper into the methodology and more demonstrates how the framework operates in more complex scenarios.
+This vignette starts with two simple examples showing the basic functionality of the shared stewardship framework, then dives deeper into the methodology and demonstrates how the framework operates in more complex scenarios.
 
 ### Data access
 
@@ -281,7 +281,7 @@ Here we give equal weight to five Appalachian neotropical warblers, so each spec
 
 ```{r weights-mode, eval = FALSE}
 concern_spp <- data.frame(
-  species_code = c("cerwar", "cangwa", "gowwar", "woewar1", "prawar"),
+  species_code = c("cerwar", "woewar1", "gowwar", "woewar1", "prawar"),
   weight = rep(1 / 5, 5)
 )
 
