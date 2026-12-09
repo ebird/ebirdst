@@ -51,7 +51,7 @@ test_that("stewardship_connections() errors on residents and failed-review speci
       test_region,
       resolution = "27km"
     ),
-    "ostric2"
+    "ostric2.*resident"
   )
   expect_error(
     stewardship_connections(
@@ -59,7 +59,7 @@ test_that("stewardship_connections() errors on residents and failed-review speci
       test_region,
       resolution = "27km"
     ),
-    "tunbeg1"
+    "tunbeg1.*stationary"
   )
 })
 
@@ -163,7 +163,7 @@ test_that("stewardship_connections() errors when no species retained", {
         resolution = "27km"
       )
     ),
-    "retained after applying"
+    "0 species retained after applying"
   )
 })
 
