@@ -171,11 +171,13 @@ test_that("stewardship_connections() min_migration_threshold conditional default
   # default resolves to 0.85 without migration seasons, 0.5 with
   # we can confirm the function runs (or errors sensibly) in both cases
   # run with include_migration_seasons = TRUE to exercise the 0.5 default
+
+  # make sure we get the message
   expect_warning(
     result_mig <- suppressMessages(
       stewardship_connections(
-        "yebsap-example",
-        origin_region = test_region,
+        "cedwax",
+        region_code = "USA-NY",
         include_migration_seasons = TRUE,
         destination_mask = test_region,
         resolution = "27km"
@@ -183,7 +185,12 @@ test_that("stewardship_connections() min_migration_threshold conditional default
     ),
     "experimental"
   )
+
+  # make sure it gave a raster
   expect_s4_class(result_mig$connection, "SpatRaster")
+
+  # make sure the threshold was below the default value (0.85) without migration seasons
+  expect_true(result_mig$weights$rel_pct_decrease < 0.85)
 })
 
 test_that("stewardship_connections() accepts SpatVector origin_region", {
