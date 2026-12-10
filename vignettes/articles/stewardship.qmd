@@ -235,9 +235,13 @@ result_ny <- stewardship_connections(
 
 Each retained species contributes to the output raster in proportion to its **stewardship weight** — the fraction of its global population in the focal region during the origin season. A species for which the focal region holds 15% of the global breeding population contributes three times as much as one for which it holds 5%. The final map therefore emphasizes the areas of concentration for species that *depend most on the origin region* rather than treating all migratory species equally.
 
-In region-code mode, the weight is derived from `max_week_percent_pop` in the pre-computed regional statistics. In polygon mode (see [Custom polygon mode](#polygon-mode)), it is computed directly from the raster data for a user-supplied boundary.
+In region-code mode, the weight is derived from `max_week_percent_pop` in the pre-computed regional statistics.
+In polygon mode (see [Custom polygon mode](#polygon-mode)), it is computed directly from the raster data for a user-supplied boundary.
+In custom weights mode (see [Custom weights](#weights-mode)), it is simply taken from the `weight` column of the provided table. 
 
-The `$weights` output table reports `weight` as the global stewardship fraction. For practitioners whose mandate is continental rather than global, the `total_pop_percent` column in `ebirdst_regional_stats()` gives the population fraction relative to the global total, while `continent_pop_percent` gives the fraction within the continent — either can be used to construct a custom weights table (see [Custom weights](#weights-mode)).
+Practitioners interested in continent-level stewardship weights (as opposed to the default global-wide weights) will need to use the [custom weights](#weights-mode) mode and built their species weights table using column `continent_pop_percent` of the `ebirdst_regional_stats()` table.
+
+
 
 ### Interpreting the output
 
@@ -300,6 +304,31 @@ result_wl$weights
 ```
 
 Threshold arguments (`min_origin_threshold`, `min_migration_threshold`) are ignored in weights-table mode — species are taken as supplied. This mode is especially useful for watch-list analyses, guild-specific studies, or any situation where you have external criteria for species selection and weighting.
+
+Practitioners whose mandate is continental rather than global can use `continent_pop_percent` column in `ebirdst_regional_stats()` (the population fraction relative to the continent) to construct a custom weights table:
+
+```{r weights-mode-continental, eval = FALSE}
+concern_spp <- data.frame(
+  ebirdst_regional_stats() |> 
+    dplyr::filter(
+      species_code %in% c("bohwax", "snobun", "laplon", "barswa", "redpol1"), 
+      region_code == "USA-AK", 
+      season == "breeding") |> 
+    dplyr::select(
+      species_code,
+      weight = continent_pop_percent))
+
+result_ak <- stewardship_connections(
+  species_weights = concern_spp,
+  origin_season = "breeding",
+  destination_mask = st_bbox(
+    c(xmin = -180, ymin = 7, xmax = -50, ymax = 84),
+    crs = st_crs(4326)
+  ),
+  resolution = "27km"
+)
+result_ak$weights
+```
 
 ## Writing results to disk {#write-to-disk}
 
