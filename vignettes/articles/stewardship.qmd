@@ -161,8 +161,8 @@ n_bins <- length(brks_pe) - 1
 bin_labels <- c("Low", rep("", n_bins - 2), "High")
 
 ggplot() +
-  geom_sf(data = countries, fill = "#cfcfcf", color = "#ffffff", linewidth = 0.3) +
-  geom_sf(data = usa_cont_proj, fill = "#e6e6e6", color = NA, linewidth = 0.3) +
+  geom_sf(data = countries, fill = "#cfcfcf", color = NA) +
+  geom_sf(data = usa_cont_proj, fill = "#e6e6e6", color = NA) +
   geom_spatraster(data = r_class) +
   scale_fill_gradientn(
     colours = c("#e6e6e6", ebirdst_palettes(n_bins - 1)),
@@ -172,8 +172,8 @@ ggplot() +
     labels = c("Low", "Moderate", "High"),
     name = "Strength of connection"
   ) +
-  geom_sf(data = usa_cont_proj, fill = NA, color = "#ffffff", linewidth = 0.3) +
-  geom_sf(data = countries, fill = NA, color = "#ffffff", linewidth = 0.5) +
+  geom_sf(data = usa_cont_proj, fill = NA, color = "#ffffff", linewidth = 0.2) +
+  geom_sf(data = countries, fill = NA, color = "#ffffff", linewidth = 0.3) +
   coord_sf(xlim = st_bbox(usa_cont_proj)[c("xmin", "xmax")],
            ylim = st_bbox(usa_cont_proj)[c("ymin", "ymax")]) +
   labs(title = "Shared Stewardship",
@@ -181,12 +181,14 @@ ggplot() +
   theme_minimal() +
   theme(
     legend.position = "inside",
-    legend.position.inside = c(0.98, 0.02),
+    legend.position.inside = c(0.98, 0.01),
     legend.justification.inside = c(1, 0),
-    legend.key.height = unit(1.8, "lines"),
-    legend.title.position = "left",
-    legend.title = element_text(angle = 90, hjust = 0.5),
-    legend.background = element_rect(fill = "white", color = "black", linewidth = 0.3)
+    legend.key.height = unit(1.2, "lines"),
+    legend.title.position = "right",
+    legend.text.position = "left",
+    legend.title = element_text(size = 9, angle = 90, hjust = 0.5),
+    legend.text = element_text(size = 8),
+    legend.background = element_rect(fill = NA, color = NA)
   )
 ```
 
