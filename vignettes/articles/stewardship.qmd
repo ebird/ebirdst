@@ -80,7 +80,7 @@ head(result_ny$weights)
 
 Each row is a species retained after filtering. The `weight` column is the fraction of the global breeding population in New York (from `total_pop_percent` in the regional stats). `rel_pct_decrease` shows what fraction of the origin-season population had departed by the destination season — a high value confirms a genuinely migratory species.
 
-To map the results, we'll use importance_breaks()` to computes quantile-based breaks that concentrate the color ramp on the strongest connections: the lowest half of non-zero cells get lumped into a bin that we'll hide and the top half of non-zero cells will be split into 10 quantile breaks.
+To map the results, we'll use `importance_breaks()` to computes quantile-based breaks that concentrate the color ramp on the strongest connections: the lowest half of non-zero cells get lumped into a bin that we'll hide and the top half of non-zero cells will be split into 10 quantile breaks.
 
 ```{r ny-map}
 #| fig.height: 7
